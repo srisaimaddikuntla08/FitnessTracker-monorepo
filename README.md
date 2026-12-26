@@ -47,7 +47,7 @@ A Spring Boot REST API for managing users, logging fitness activities, and stori
 
 ```text
 FitnessTracker-monorepo/
-├── .env                                # Local DB environment variables (see Security Notes)
+├── .env                                # Local DB environment variables
 ├── .gitattributes
 ├── .gitignore
 ├── docker-compose.yaml                 # Compose config for the API container (port 5000)
@@ -293,18 +293,3 @@ Requires `Authorization: Bearer <token>`.
 ```
 
 > Currently, `FitnessTrackerApplicationTests` has `@SpringBootTest` commented out and contains only an empty `contextLoads()` method.
-
----
-
-## Notes & Known Limitations
-
-- **Committed `.env` file:** `.env` is listed in `.gitignore` but is currently tracked in the repository. Consider removing it from git history (`git rm --cached .env`) and rotating database credentials.
-- **JWT handling:**
-  - `JwtUtils` uses a hardcoded signing secret and a 48-hour expiration (`172800000` ms). Move the secret to an environment variable before deploying.
-  - `JwtUtils.validateJwtToken(...)` catches parsing exceptions and still returns `true`.
-  - `JwtAuthFilters` passes the raw `jwt` string instead of the parsed `role` claim into `SimpleGrantedAuthority`.
-- **Role mismatch:** `SecurityConfig` checks `hasRole("Admin")` while `UserRole` defines `ADMIN` (and no `/api/admin/**` controller exists yet).
-- **Recommendation storage:** `POST /api/recommendation/generate` persists the submitted `improvements`, `suggestions`, and `safety` arrays directly; it does not call an external AI model or populate `type`, `recommendation`, `createdAt`, or `updatedAt`.
-- **User creation response:** `POST /api/user/create` currently returns the `User` entity directly, which includes the BCrypt-hashed `password` field.
-- **Docker image tag mismatch:** `pom.xml` configures Jib with `srisai1008/fitness-tracker:latest`, whereas `docker-compose.yaml` expects `fitness-tracker:latest`.
-- **Spring Boot note:** Spring Boot `4.0.1` loads `application.properties` directly; running locally outside an IDE/plugin that reads `.env` requires exporting `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` into your environment.
